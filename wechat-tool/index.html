@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>微信对话截图生成器</title>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif}
+body{background:#f0f0f0;display:flex;min-height:100vh;padding:20px;gap:20px;flex-wrap:wrap;justify-content:center}
+.editor{background:#fff;border-radius:16px;padding:24px;width:380px;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.editor h2{font-size:16px;margin-bottom:16px;color:#333}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#666;margin-bottom:4px}
+.form-group input,.form-group select{width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px}
+.form-group input:focus{outline:none;border-color:#07c160}
+.msg-list{margin:12px 0;max-height:200px;overflow-y:auto}
+.msg-item{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#f5f5f5;border-radius:6px;margin-bottom:4px;font-size:12px}
+.msg-item .del-btn{cursor:pointer;color:#ff3b30;margin-left:auto;font-size:14px}
+.add-msg{display:flex;gap:6px;margin-bottom:10px}
+.add-msg input{flex:1;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:12px}
+.add-msg select{padding:7px;border:1px solid #ddd;border-radius:6px;font-size:12px}
+.btn{width:100%;padding:10px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px}
+.btn-primary{background:#07c160;color:#fff}
+.btn-primary:hover{background:#06ad56}
+.btn-secondary{background:#f5f5f5;color:#333}
+.btn-secondary:hover{background:#e8e8e8}
+
+.phone-wrap{background:#fff;border-radius:24px;padding:12px;box-shadow:0 2px 20px rgba(0,0,0,.15);width:380px}
+.phone-frame{background:#ededed;border-radius:16px;overflow:hidden;position:relative}
+.phone-header{background:#ededed;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#333}
+.phone-header .time{font-weight:600}
+.phone-header .icons{display:flex;gap:4px;font-size:11px}
+.chat-header{background:#ededed;padding:12px;text-align:center;font-size:15px;font-weight:600;border-bottom:1px solid #d9d9d9;position:relative}
+.chat-header .back{position:absolute;left:12px;font-size:18px;cursor:pointer;top:50%;transform:translateY(-50%)}
+.chat-header .more{position:absolute;right:12px;font-size:18px;top:50%;transform:translateY(-50%)}
+.chat-bg{background:#ededed;min-height:500px;padding:12px;position:relative}
+.chat-msg{display:flex;margin-bottom:14px;align-items:flex-start;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.chat-msg.sent{flex-direction:row-reverse}
+.avatar{width:36px;height:36px;border-radius:4px;flex-shrink:0;background:#ddd;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;font-weight:600;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.msg-content{margin:0 8px;max-width:65%}
+.msg-bubble{padding:8px 12px;border-radius:6px;font-size:14px;line-height:1.5;word-break:break-word;position:relative}
+.chat-msg.received .msg-bubble{background:#fff;border-top-left-radius:2px}
+.chat-msg.sent .msg-bubble{background:#95ec69;border-top-right-radius:2px}
+.msg-time{font-size:10px;color:#b2b2b2;margin-top:3px;text-align:right}
+.chat-msg.sent .msg-time{text-align:left}
+.chat-input-area{background:#f7f7f7;border-top:1px solid #d9d9d9;padding:8px 12px;display:flex;align-items:center;gap:8px}
+.chat-input-area .input-bar{flex:1;background:#fff;border-radius:6px;padding:7px 12px;font-size:14px;color:#333;border:1px solid #ddd}
+.chat-input-area .voice-btn{color:#333;font-size:18px}
+.system-msg{text-align:center;font-size:11px;color:#b2b2b2;margin:12px 0}
+</style>
+</head><body>
+
+<div class="editor">
+  <h2>✏️ 编辑聊天内容</h2>
+  <div class="form-group">
+    <label>我的昵称</label>
+    <input type="text" id="myName" value="我" oninput="updateChat()">
+  </div>
+  <div class="form-group">
+    <label>对方昵称</label>
+    <input type="text" id="otherName" value="张三" oninput="updateChat()">
+  </div>
+
+  <div><label style="font-size:12px;font-weight:600;color:#666">聊天内容</label></div>
+  <div class="msg-list" id="msgList"></div>
+  <div class="add-msg">
+    <select id="msgSender"><option value="other">对方</option><option value="me">我</option></select>
+    <input type="text" id="newMsg" placeholder="输入消息..." onkeydown="if(event.key==='Enter')addMsg()">
+    <button class="btn btn-primary" style="width:auto;padding:7px 14px;margin:0" onclick="addMsg()">添加</button>
+  </div>
+  <button class="btn btn-primary" onclick="capture()">📸 截图保存</button>
+  <button class="btn btn-secondary" onclick="addDefaultMsgs()">📝 填充示例</button>
+  <button class="btn btn-secondary" onclick="clearMsgs()">🗑️ 清空</button>
+</div>
+
+<div class="phone-wrap">
+  <div id="captureArea" class="phone-frame">
+    <div class="phone-header">
+      <span class="time" id="currentTime">12:00</span>
+      <span class="icons">📶 📶 🔋</span>
+    </div>
+    <div class="chat-header">
+      <span class="back">‹</span>
+      <span id="chatTitle">张三</span>
+      <span class="more">⋯</span>
+    </div>
+    <div class="chat-bg" id="chatArea">
+      <div class="system-msg">7月13日 周六</div>
+    </div>
+    <div class="chat-input-area">
+      <span class="voice-btn">🎤</span>
+      <span class="input-bar">输入消息</span>
+      <span style="font-size:18px">😊</span>
+      <span style="font-size:18px">➕</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const msgs = [
+  {sender:'other',text:'你好，我想问一下那个方案的事情'},
+  {sender:'me',text:'你说的是哪个方案？'},
+  {sender:'other',text:'就是我们上周讨论的那个'},
+  {sender:'me',text:'哦那个啊，我已经做好了'},
+  {sender:'me',text:'马上发给你看'},
+  {sender:'other',text:'好的太好了！'},
+];
+
+function updateTime(){const d=new Date();const h=String(d.getHours()).padStart(2,'0');const m=String(d.getMinutes()).padStart(2,'0');document.getElementById('currentTime').textContent=h+':'+m}
+setInterval(updateTime,1000);updateTime();
+
+function renderMsgs(){
+  const area=document.getElementById('chatArea');
+  const title=document.getElementById('chatTitle');
+  const otherName=document.getElementById('otherName').value||'对方';
+  const myName=document.getElementById('myName').value||'我';
+  title.textContent=otherName;
+  area.innerHTML='<div class="system-msg">7月13日 周六</div>';
+  msgs.forEach((m,i)=>{
+    const div=document.createElement('div');
+    div.className='chat-msg '+(m.sender==='me'?'sent':'received');
+    const avatarChar=m.sender==='me'?myName[0]:otherName[0];
+    const avatarColor=m.sender==='me'?'#07c160':'#ff9500';
+    div.innerHTML='<div class="avatar" style="background:'+avatarColor+'">'+avatarChar+'</div><div class="msg-content"><div class="msg-bubble">'+escapeHtml(m.text)+'</div><div class="msg-time">'+(m.sender==='me'?'我':'对方')+'</div></div>';
+    area.appendChild(div);
+  });
+  area.scrollTop=area.scrollHeight;
+}
+
+function escapeHtml(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML}
+
+function addMsg(){
+  const input=document.getElementById('newMsg');
+  const sender=document.getElementById('msgSender').value;
+  const text=input.value.trim();
+  if(!text)return;
+  msgs.push({sender,text});
+  input.value='';
+  updateChat();
+  renderMsgList();
+}
+
+function addDefaultMsgs(){
+  const def=[
+    {sender:'other',text:'在吗？有个事情想请教一下'},
+    {sender:'me',text:'在的，你说'},
+    {sender:'other',text:'就是这个项目的数据分析部分'},
+    {sender:'other',text:'我这边有些地方不太明白'},
+    {sender:'me',text:'哪里不明白？我帮你看看'},
+    {sender:'other',text:'就是那个转化率的计算公式'},
+    {sender:'me',text:'哦那个啊，是用订单数除以访客数'},
+    {sender:'me',text:'回头我把文档发你'},
+    {sender:'other',text:'好的，谢谢！'},
+  ];
+  msgs.length=0;def.forEach(m=>msgs.push(m));
+  updateChat();renderMsgList();
+}
+
+function clearMsgs(){msgs.length=0;updateChat();renderMsgList()}
+function updateChat(){renderMsgs()}
+function renderMsgList(){
+  const list=document.getElementById('msgList');
+  const otherName=document.getElementById('otherName').value||'对方';
+  const myName=document.getElementById('myName').value||'我';
+  list.innerHTML='';
+  msgs.forEach((m,i)=>{
+    const div=document.createElement('div');
+    div.className='msg-item';
+    div.innerHTML='<span style="color:'+(m.sender==='me'?'#07c160':'#ff9500')+'">'+(m.sender==='me'?myName:otherName)+'</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+m.text+'</span><span class="del-btn" onclick="delMsg('+i+')">✕</span>';
+    list.appendChild(div);
+  });
+}
+
+function delMsg(i){msgs.splice(i,1);updateChat();renderMsgList()}
+function capture(){
+  html2canvas(document.getElementById('captureArea'),{backgroundColor:'#ededed',scale:2}).then(canvas=>{
+    const link=document.createElement('a');link.download='微信对话截图.png';link.href=canvas.toDataURL('image/png');link.click();
+  });
+}
+renderMsgList();updateChat();
+</script>
+</body></html>

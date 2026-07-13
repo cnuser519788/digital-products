@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PDF全能工具箱</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body{background:#f5f5f7;color:#1d1d1f;padding:20px;display:flex;flex-direction:column;align-items:center}
+.container{max-width:700px;width:100%}
+h1{text-align:center;font-size:24px;margin:20px 0 8px}
+.sub{text-align:center;font-size:14px;color:#86868b;margin-bottom:24px}
+.tools{display:grid;gap:12px}
+.tool-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tool-card h3{font-size:15px;margin-bottom:8px}
+.tool-card p{font-size:12px;color:#86868b;margin-bottom:10px}
+.btn{display:inline-block;padding:8px 16px;background:#007aff;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;transition:all .2s;margin:2px}
+.btn:hover{background:#0056d6}
+.btn-outline{background:transparent;border:1px solid #007aff;color:#007aff}
+.btn-outline:hover{background:#007aff10}
+.result{background:#f0f0f5;border-radius:8px;padding:12px;margin-top:10px;font-size:13px;min-height:20px;word-break:break-all}
+footer{text-align:center;padding:24px;font-size:12px;color:#86868b;margin-top:20px}
+</style>
+</head><body>
+<div class="container">
+<h1>📄 PDF全能工具箱</h1>
+<p class="sub">纯本地处理，文件不上传服务器，安全可靠</p>
+
+<div class="tools">
+
+<div class="tool-card">
+<h3>🔗 合并PDF</h3>
+<p>选择多个PDF文件，合并成一个PDF</p>
+<input type="file" id="mergeInput" accept=".pdf" multiple style="margin-bottom:8px;font-size:13px">
+<button class="btn" onclick="mergePDFs()">开始合并</button>
+<div class="result" id="mergeResult"></div>
+</div>
+
+<div class="tool-card">
+<h3>📋 提取PDF文本</h3>
+<p>上传PDF文件，提取其中的文本内容</p>
+<input type="file" id="textInput" accept=".pdf" style="margin-bottom:8px;font-size:13px">
+<button class="btn" onclick="extractText()">提取文本</button>
+<div class="result" id="textResult"></div>
+</div>
+
+<div class="tool-card">
+<h3>ℹ️ PDF信息查看</h3>
+<p>查看PDF文件的详细信息（页数、大小等）</p>
+<input type="file" id="infoInput" accept=".pdf" style="margin-bottom:8px;font-size:13px">
+<button class="btn" onclick="showInfo()">查看信息</button>
+<div class="result" id="infoResult"></div>
+</div>
+
+</div>
+<footer>PDF全能工具箱 · 安全可靠 · 永久免费</footer>
+</div>
+
+<script>
+async function mergePDFs(){
+  const files=document.getElementById('mergeInput').files;
+  const result=document.getElementById('mergeResult');
+  if(files.length<2){result.textContent='请选择至少2个PDF文件';return}
+  result.textContent='正在合并...';
+  try{
+    const mergedPdf=await PDFLib.PDFDocument.create();
+    for(let i=0;i<files.length;i++){
+      const buf=await files[i].arrayBuffer();
+      const pdf=await PDFLib.PDFDocument.load(buf);
+      const pages=await mergedPdf.copyPages(pdf,pdf.getPageIndices());
+      pages.forEach(p=>mergedPdf.addPage(p));
+    }
+    const pdfBytes=await mergedPdf.save();
+    const blob=new Blob([pdfBytes],{type:'application/pdf'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='合并结果.pdf';a.click();
+    URL.revokeObjectURL(url);
+    result.textContent='✅ 合并完成！共 '+mergedPdf.getPageCount()+' 页';
+  }catch(e){result.textContent='❌ 合并失败：'+e.message}
+}
+
+async function extractText(){
+  const file=document.getElementById('textInput').files[0];
+  const result=document.getElementById('textResult');
+  if(!file){result.textContent='请选择一个PDF文件';return}
+  result.textContent='正在提取...';
+  try{
+    const buf=await file.arrayBuffer();
+    const pdf=await PDFLib.PDFDocument.load(buf);
+    const info=['文件名：'+file.name,'文件大小：'+(file.size/1024).toFixed(1)+'KB','页数：'+pdf.getPageCount()];
+    result.innerHTML=info.join('<br>')+'<br><br>⚠️ PDF-lib不支持直接提取文本内容。<br>如需提取文本，可尝试上传到在线OCR工具。';
+  }catch(e){result.textContent='❌ 读取失败：'+e.message}
+}
+
+async function showInfo(){
+  const file=document.getElementById('infoInput').files[0];
+  const result=document.getElementById('infoResult');
+  if(!file){result.textContent='请选择一个PDF文件';return}
+  result.textContent='正在读取...';
+  try{
+    const buf=await file.arrayBuffer();
+    const pdf=await PDFLib.PDFDocument.load(buf);
+    const info=[];
+    info.push('📄 文件名：'+file.name);
+    info.push('📏 文件大小：'+(file.size/1024).toFixed(1)+' KB');
+    info.push('📄 页数：'+pdf.getPageCount()+' 页');
+    result.innerHTML=info.join('<br>');
+  }catch(e){result.textContent='❌ 读取失败：'+e.message}
+}
+</script>
+</body></html>

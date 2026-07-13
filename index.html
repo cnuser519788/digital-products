@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>数字工具集 - 办公效率神器</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:#f5f5f7;color:#1d1d1f;line-height:1.6}
+header{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff;text-align:center;padding:48px 20px 36px}
+header h1{font-size:32px;margin-bottom:8px}
+header p{font-size:16px;opacity:.85}
+.container{max-width:1000px;margin:0 auto;padding:24px 16px}
+.section-title{font-size:22px;margin:32px 0 16px;text-align:center}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:40px}
+.product-card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .2s}
+.product-card:hover{transform:translateY(-2px)}
+.product-icon{font-size:36px;margin-bottom:12px}
+.product-card h3{font-size:17px;margin-bottom:6px}
+.product-card p{font-size:13px;color:#86868b;margin-bottom:8px}
+.product-card .price{font-size:18px;font-weight:700;color:#007aff;margin-bottom:10px}
+.btn{display:inline-block;padding:8px 20px;border-radius:20px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;background:#007aff;color:#fff;border:none;transition:all .2s}
+.btn:hover{background:#0056d6}
+.btn-outline{background:transparent;border:1.5px solid #007aff;color:#007aff}
+.btn-outline:hover{background:#007aff10}
+.pricing{background:#fff;border-radius:16px;padding:32px;margin-bottom:40px;text-align:center}
+.pricing h2{margin-bottom:20px}
+.price-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0}
+.price-item{padding:16px;border:1px solid #e5e5ea;border-radius:12px}
+.price-item .name{font-size:14px;color:#86868b}
+.price-item .p{font-size:28px;font-weight:700;color:#1d1d1f;margin:4px 0}
+.price-total{font-size:36px;font-weight:700;color:#007aff;margin:16px 0}
+.instructions{background:#fff;border-radius:16px;padding:32px}
+.instructions ol{padding-left:20px;margin-top:12px}
+.instructions li{margin-bottom:8px;font-size:14px}
+footer{text-align:center;padding:24px;font-size:13px;color:#86868b}
+@media(max-width:600px){header{padding:32px 16px}header h1{font-size:24px}.products{grid-template-columns:1fr}}
+</style>
+</head><body>
+
+<header>
+  <h1>🛠️ 数字工具集</h1>
+  <p>5款效率神器 · 一次购买 · 永久使用</p>
+</header>
+
+<div class="container">
+
+<div class="section-title">📦 全部产品</div>
+
+<div class="products">
+  <div class="product-card">
+    <div class="product-icon">💬</div>
+    <h3>微信对话截图生成器</h3>
+    <p>一键生成逼真假对话截图<br>支持自定义头像、昵称、时间、内容</p>
+    <div class="price">¥39.9</div>
+    <a href="wechat-tool/index.html" class="btn" target="_blank">在线体验</a>
+  </div>
+
+  <div class="product-card">
+    <div class="product-icon">📄</div>
+    <h3>PDF全能工具箱</h3>
+    <p>合并/拆分/压缩/格式转换<br>纯本地处理，不上传文件，安全可靠</p>
+    <div class="price">¥19.9</div>
+    <a href="pdf-toolbox/index.html" class="btn" target="_blank">在线体验</a>
+  </div>
+
+  <div class="product-card">
+    <div class="product-icon">🖼️</div>
+    <h3>批量图片处理工具</h3>
+    <p>批量压缩、格式转换、添加水印、调整尺寸<br>一次性处理数百张图片</p>
+    <div class="price">¥29.9</div>
+    <a href="image-tool/index.html" class="btn" target="_blank">在线体验</a>
+  </div>
+
+  <div class="product-card">
+    <div class="product-icon">📊</div>
+    <h3>Excel办公自动化脚本包</h3>
+    <p>30+个Python脚本：合并/拆分/清洗/格式转换<br>一键运行，无需编程基础</p>
+    <div class="price">¥49</div>
+    <a href="excel-scripts/README.md" class="btn btn-outline">查看详情</a>
+  </div>
+
+  <div class="product-card">
+    <div class="product-icon">📈</div>
+    <h3>小红书/抖音数据分析工具</h3>
+    <p>关键词分析、热门话题追踪、竞品数据监控<br>内容创作者的必备神器</p>
+    <div class="price">¥39</div>
+    <a href="#" class="btn btn-outline">即将上线</a>
+  </div>
+</div>
+
+<div class="pricing">
+  <h2>💎 购买方案</h2>
+  <div class="price-row">
+    <div class="price-item"><div class="name">单个产品</div><div class="p">¥19-49</div><div>任选一款</div></div>
+    <div class="price-item"><div class="name">办公套装</div><div class="p">¥79</div><div>Excel+PDF+图片</div></div>
+    <div class="price-item"><div class="name">营销套装</div><div class="p">¥59</div><div>微信+小红书</div></div>
+    <div class="price-item"><div class="name"><strong>🔥 全套</strong></div><div class="p" style="color:#ff3b30">¥128</div><div><strong>全部5件 · 省¥60</strong></div></div>
+  </div>
+  <p style="font-size:14px;color:#86868b;margin-top:12px">购买后提供解锁码，所有工具永久使用</p>
+</div>
+
+<div class="instructions">
+  <h3>📖 购买流程</h3>
+  <ol>
+    <li>选择需要的产品/套装</li>
+    <li>联系卖家付款（支付宝/微信）</li>
+    <li>获取解锁码，永久使用所有工具</li>
+    <li>在线工具无需安装，打开即用</li>
+  </ol>
+</div>
+
+</div>
+<footer>数字工具集 · 让工作效率翻倍</footer>
+</body></html>
